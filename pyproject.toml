@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-qa-llm"
+version = "1.0.0"
+description = "Playwright Python browser automation tests"
+requires-python = ">=3.10"
+dependencies = [
+    "pytest>=8.3",
+    "pytest-playwright>=0.7",
+    "pytest-html>=4.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --html=pytest-report.html --self-contained-html"
+markers = [
+    "smoke: quick smoke coverage",
+    "regression: broader regression coverage",
+    "critical: critical business coverage",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]

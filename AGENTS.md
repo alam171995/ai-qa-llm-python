@@ -1,77 +1,69 @@
 # Project rules for AI agents
 
-You are working in a Playwright JavaScript automation project.
-Follow these rules for every code change.
+You are working in a Playwright Python automation project using pytest.
 
 ## Stack
 
-- Playwright 1.56+ with JavaScript
-- Node 20+
-- Test runner: @playwright/test
-- Reporter: built-in HTML (`playwright-report/`)
+- Python 3.10+
+- Playwright for Python
+- Test runner: pytest
+- Reporter: pytest-html (`pytest-report.html`)
 - CI: GitHub Actions, sharded
 
 ## Folder structure
 
-- `src/pages/` — Page Object classes (one file per page)
-- `src/fixtures/` — Custom fixtures extending base test
+- `src/pages/` — Page Object classes
+- `src/fixtures/` — pytest fixtures and shared setup
 - `src/utils/` — Pure helpers, no test logic
-- `tests/` — Spec files, mirror app URL structure
+- `tests/` — pytest test files, mirroring app URL structure
 - `tests/data/` — JSON/CSV test data
 - `specs/` — Planner output (Markdown plans)
 
 ## Coding conventions
 
-- Import test from `src/fixtures/base.fixture.js`, never from `@playwright/test` directly
-- Import JSON test data with `with { type: 'json' }`
-- Use `test.describe` per feature area
+- Import pytest and Playwright fixtures such as `page`
+- Load JSON test data from `tests/data/` or session fixtures
+- Use pytest test functions and markers
 - One logical assertion group per test
-- Use `test.step` for readability when a flow has more than 3 actions
-- File names: kebab-case (`add-to-cart.spec.js`)
+- File names: kebab-case (`test_add_to_cart.py`)
 
 ## Locator priority (STRICT — do not deviate)
 
-1. `getByRole` with accessible name
-2. `getByLabel` for form fields
-3. `getByTestId` (attribute is `data-test-id`)
-4. `getByText` only for genuinely static UI text
-5. CSS / XPath — forbidden unless approved in PR
+1. `get_by_role()` with accessible name
+2. `get_by_label()` for form fields
+3. `get_by_test_id()` (attribute is `data-test-id`)
+4. `get_by_text()` only for genuinely static UI text
+5. CSS/XPath are forbidden unless approved in a PR
 
 ## Page Object contract
 
-- One class per page, extends `BasePage`
+- One class per page, extending `BasePage`
 - Constructor takes `page` only
-- All locators are declared in the constructor and not reassigned
-- Action methods return a promise resolving to `undefined` OR the next page object
+- All locators are declared in the constructor and are not reassigned
+- Action methods return `None` or the next page object
 - No `expect()` calls inside page objects — assertions belong in tests
 - No business logic in tests — put it in page objects or helpers
 
 ## Assertion rules
 
-- Web-first assertions only (`expect(locator).toBeVisible()`)
-- No `page.waitForTimeout` — ever
-- No `waitForSelector` — use locator auto-waiting
-- Custom timeouts only when justified in a code comment
+- Web-first assertions only (`expect(locator).to_be_visible()`)
+- No `page.wait_for_timeout()` — ever
+- No `wait_for_selector()` — use locator auto-waiting
+- Custom timeouts only when justified in a comment
 
-## When adding a new test
+## When adding a test
 
 - Mirror the app URL structure inside `tests/`
-- Reuse existing page objects — do not create parallel infra
+- Reuse existing page objects
 - Load test data from `tests/data/`, not inline
-- Tag tests with `@smoke`, `@regression`, or `@critical` as appropriate
-- Tests run once per configured Playwright project (currently Chromium, Firefox, and WebKit)
+- Mark tests with `@pytest.mark.smoke`, `@pytest.mark.regression`, or `@pytest.mark.critical`
+- Run tests against Chromium, Firefox, and WebKit
 
 ## Forbidden
 
 - Do not skip or comment out failing tests to make CI green
-- Do not use `page.evaluate` unless there is no MCP tool alternative
+- Do not use `page.evaluate()` unless there is no MCP tool alternative
 - Do not commit `.env`, credentials, `storage-state.json`, or auth tokens
-- Do not modify `playwright.config.js` without asking
-- Do not add new npm dependencies without asking
+- Do not modify `pyproject.toml` dependencies without asking
+- Do not add new Python dependencies without asking
 - Do not use `page.pause()` in committed code
-
-## When you (the agent) are unsure
-
-- Ask a clarifying question before generating code
-- Prefer a smaller, focused change over a big refactor
-- If a required file does not exist, ask before creating it

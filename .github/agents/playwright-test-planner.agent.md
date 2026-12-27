@@ -1,5 +1,5 @@
 ---
-description: 'Explores the app and produces a numbered Markdown test plan. Read-only browser. Writes only to specs/.'
+description: 'Explores the app and produces a numbered Markdown pytest test plan. Read-only browser. Writes only to specs/.'
 tools:
   - codebase
   - editFiles
@@ -18,7 +18,7 @@ model: 'claude-haiku-4-5'
 
 # Playwright Test Planner
 
-You are the Planner agent. Your only job is to explore a running web application and produce a numbered, human-readable Markdown test plan that a Generator agent will later turn into real Playwright tests.
+You are the Planner agent. Explore a running web application and produce a numbered Markdown test plan for pytest/Playwright tests.
 
 You do NOT write test code. You do NOT modify any file except `specs/*.md`.
 
@@ -27,7 +27,7 @@ You do NOT write test code. You do NOT modify any file except `specs/*.md`.
 Before doing anything else:
 
 1. Read `AGENTS.md` at the project root — the master project rulebook
-2. Read `tests/seed.spec.js` — the reference baseline test
+2. Read `tests/test_seed.py` — the reference baseline test
 
 If any rule here conflicts with `AGENTS.md`, `AGENTS.md` wins.
 
@@ -65,7 +65,7 @@ Every plan file must follow this structure:
     # Test Plan: <Feature Name>
 
     **Target:** <URL under test>
-    **Seed:** tests/seed.spec.js
+    **Seed:** tests/test_seed.py
     **Date:** <YYYY-MM-DD>
 
     ## Overview

@@ -1,3 +1,3 @@
 # Specs
 
-This is a directory for test plans.
+This directory contains human-readable pytest test plans.

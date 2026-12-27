@@ -19,16 +19,14 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-python@v6
       with:
-        node-version: lts/*
+        python-version: "3.14"
 
     - name: Install dependencies
-      run: npm ci
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install -r requirements.txt
 
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-
-    # Customize this step as needed
-    - name: Build application
-      run: npx run build
+      run: python -m playwright install --with-deps

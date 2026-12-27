@@ -1,7 +1,7 @@
 # Test Plan: SauceDemo Login
 
 **Target:** https://www.saucedemo.com
-**Seed:** tests/seed.spec.js
+**Seed:** tests/test_seed.py
 **Date:** 2026-12-03
 
 ## Overview
