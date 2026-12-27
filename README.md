@@ -23,52 +23,60 @@ tests/
   auth/           # Authentication tests
   data/           # JSON and CSV test data
   test_seed.py    # Basic login page smoke test
+requirements.md   # Product behavior and acceptance criteria
 specs/            # Human-readable test plans
 .github/
   workflows/      # CI and setup workflows
+  agents/         # Planner, Generator, and Healer instructions
 ```
 
-## Architecture: From Requirements to Test Code
+## Architecture: From Requirements to Implementation
 
-This repository implements browser tests, not the application being tested. A requirement is translated into observable browser behavior, then into a test plan and executable pytest test.
+This repository implements browser tests, not the application being tested. Requirements describe expected user-visible behavior. The plan and tests turn those requirements into repeatable checks.
 
 ```text
-Requirement or feature request
-            |
-            v
-Test plan in specs/
-  - scenarios, preconditions, expected results
-            |
-            v
-Test data in tests/data/       Page Objects in src/pages/
-  - reusable input values        - locators and browser actions
-            \                         /
-             \                       /
-              v                     v
-                 pytest test in tests/
-                 - arrange, act, assert
-                         |
-                         v
-               Playwright browser run
-                         |
-             +-----------+-----------+
-             |                       |
-             v                       v
-       HTML test report      GitHub Actions
-                              Chromium, Firefox,
-                              and WebKit
+requirements.md
+      |
+      v
+Gap analysis
+Compare requirements with existing plans and automated tests
+      |
+      v
+Planner agent
+.github/agents/playwright-test-planner.agent.md
+      |
+      v
+Test plan Markdown in specs/<feature-name>.md
+      |
+      v
+Generator agent reads plan scenarios
+      |
+      +----------------------+----------------------+
+      v                      v                      v
+Page Objects             Test data              pytest tests
+src/pages/               tests/data/            tests/
+      +----------------------+----------------------+
+                             |
+                             v
+                 Playwright tests run locally
+                             |
+                             v
+             HTML report and GitHub Actions CI
+                  Chromium, Firefox, WebKit
 ```
 
-### How a change moves through the project
+### End-to-end workflow
 
-1. **Capture the requirement.** Describe what a user should be able to do and what visible result proves it worked. Keep scenarios focused on observable behavior rather than internal implementation.
-2. **Write the test plan.** Document the target, preconditions, steps, expected results, and edge cases in `specs/`. For example, [specs/saucedemo-login.md](./specs/saucedemo-login.md) describes the login scenarios.
-3. **Prepare reusable inputs and browser actions.** Store shared test values in `tests/data/` and put page-specific locators and actions in `src/pages/`. Pytest fixtures in `conftest.py` provide shared data; `src/fixtures/` is for reusable page fixtures.
-4. **Implement the test.** Add a pytest test under `tests/` that follows the plan: navigate and act through page objects, then assert user-visible outcomes with Playwright's `expect`. For example, [tests/auth/test_standard_login.py](./tests/auth/test_standard_login.py) checks that a standard user reaches inventory.
-5. **Run and review.** Run the test locally in the target browser. pytest writes the HTML report to `pytest-report.html`.
-6. **Run in CI.** GitHub Actions runs the suite on Chromium, Firefox, and WebKit for pushes and pull requests. A failure identifies which browser and test did not meet the expected behavior.
+1. **Record requirements.** Add or update user-visible behaviors and acceptance criteria in [requirements.md](./requirements.md). Keep requirements focused on what a user should observe, not how the UI is implemented.
+2. **Find the gaps.** Compare each acceptance criterion with existing scenarios in `specs/` and automated coverage in `tests/`. Record which requirements have no plan or test yet. This comparison is a review step; it is not automatically run by the Planner agent.
+3. **Generate a test plan.** For uncovered requirements, invoke the Planner agent using its instructions in [.github/agents/playwright-test-planner.agent.md](./.github/agents/playwright-test-planner.agent.md). It explores an approved non-production app environment and writes a numbered Markdown plan to `specs/<feature-name>.md`. It does not write test code. Review the generated scenarios against the requirements before implementation.
+4. **Implement the plan.** Use the Generator agent instructions in [.github/agents/playwright-test-generator.agent.md](./.github/agents/playwright-test-generator.agent.md) to implement scenarios as pytest tests under `tests/`. Reuse page objects in `src/pages/`, shared setup in `conftest.py` or `src/fixtures/`, and inputs from `tests/data/`. The tests assert user-visible outcomes with Playwright's `expect`.
+5. **Run and review.** Run the tests locally in the target browser. pytest writes the HTML report to `pytest-report.html`. Fix implementation or locator issues without weakening the requirement's assertions.
+6. **Run in CI.** GitHub Actions runs the suite on Chromium, Firefox, and WebKit for pushes and pull requests.
 
-Keep the layers separate: plans explain **what** to verify, page objects explain **how** to interact with a page, fixtures and data provide **reusable setup**, and tests connect those pieces and verify outcomes.
+For example, `requirements.md` defines five login acceptance criteria. [specs/saucedemo-login.md](./specs/saucedemo-login.md) turns them into five scenarios, while [tests/auth/test_standard_login.py](./tests/auth/test_standard_login.py) currently automates the successful-login scenario. The other four plan scenarios are gaps in automated coverage and can be implemented from the plan.
+
+Keep the responsibilities separate: `requirements.md` explains **what users need**, the gap review identifies **what is not yet planned or tested**, the Planner agent creates a Markdown plan explaining **what to verify**, page objects and fixtures define **how to interact and set up**, and pytest tests perform the checks.
 
 ## Prerequisites
 
